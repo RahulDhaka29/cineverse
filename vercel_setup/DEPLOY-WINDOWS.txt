@@ -1,0 +1,144 @@
+CINEVERSE • Flask on Vercel with the existing Supabase database
+==============================================================
+This kit does NOT create a paid plan, change your original project or contact Supabase.
+It only creates a new local folder plus an offline test. Only the explicit production
+deployment command at the end uploads the new files and makes the service available.
+No notebooks, retraining, Supabase SQL changes or frontend rewrite are needed.
+
+Prerequisites
+- Your cloud export passed check_export.py and verify_account.py against the dedicated
+  Supabase project. Do not rerun 01_profiles.sql, the account test or the ratings setup.
+- Use a recent Node.js LTS on Windows for the Vercel CLI. If node -v or npx.cmd -v fails,
+  install Node LTS from https://nodejs.org/ and restart the VS Code terminal.
+- Review MovieLens, metadata and poster credit and usage terms before public sharing.
+  Use only for a permitted non-commercial portfolio demo. Do not publish the dataset,
+  derived model or posters in a public repo. Check your account plan's usage limits.
+- Vercel deployment requires your own account. This download contains no credentials,
+  film data, generated model, or real profile records. No need to enter any key to build.
+- The account system uses your existing CINEVERSE forms, not Supabase Auth. Your local
+  SQLite accounts have not been migrated. If migration matters, do so before inviting users.
+
+1. Make the separate Vercel copy
+Extract the kit directly into C:\Projects\CINEVERSE\vercel_setup, so this directory contains
+prepare_vercel.py, vercel_entry.py, vercel_requirements.txt and test_vercel.py together.
+In the VS Code PowerShell terminal:
+
+    Set-Location C:\Projects\CINEVERSE
+    .\.venv\Scripts\python.exe .\vercel_setup\prepare_vercel.py
+    if ($LASTEXITCODE -ne 0) { throw 'Stop, do not deploy.' }
+
+When more than one cloud export exists, the newest by folder name is selected. To choose
+the specific folder whose Supabase test passed, add "$site" after prepare_vercel.py if
+$site still contains its full path. Do not pass an environment key as an argument.
+Make sure the input is the same copy that passed your account test. If you changed the
+app after creating that copy, export and test it again before using this kit.
+
+Only after it prints VERCEL COPY PASSED:
+
+    $web = (Get-ChildItem -Directory ..\CINEVERSE-vercel-* | Sort-Object Name -Descending | Select-Object -First 1).FullName
+    Set-Location "$web"
+    Get-Location
+    Get-ChildItem -Force -Name
+
+Check the path is the exact newly printed Vercel directory. It contains main.py,
+requirements.txt, vercel.json, the project code and a small runtime catalogue. Never
+deploy the original CINEVERSE folder, the cloud_setup folder or the vercel_setup folder.
+Don't move the .venv or any .env file into the exported folder. The kit keeps the original
+export separate, avoids SQLite, preserves both rankers and uses the deployed .vercel.app
+Production hostname for browser checks.
+
+2. Link without deploying (no public Git repository required)
+From that NEW Vercel directory only:
+    node --version
+    npx.cmd --version
+    npx.cmd vercel@latest login
+    npx.cmd vercel@latest link
+
+Approve the genuine Vercel CLI package if npm asks. Complete login in your browser.
+Pick your personal scope; create/link a NEW project for this folder, not your old sites.
+Use a unique lowercase project name such as cineverse-studio-<your-suffix>.
+If asked which directory, use ./ (current directory). Skip a source repository, automatic
+environment downloads, and custom build, output or install commands. The preset is Flask.
+Verify the project name at https://vercel.com/dashboard before setting a secret.
+If Link only offers existing projects, use 'npx.cmd vercel@latest project add <new-name>'
+with your chosen unique name, then run link and select that new project.
+
+3. Add Production environment variables in Vercel's dashboard, not in a file
+Go to that project's Environment Variables (or Settings > Environment Variables). Enable
+access to System Environment Variables. Save each of these for Production only:
+  SUPABASE_URL          Config   HTTPS project URL from your passing test, no /rest/v1.
+  SUPABASE_SECRET_KEY   Secret   The VALUE of a new Supabase server key, sb_secret_...
+In the same Supabase project open Settings > API Keys > Secret keys. Create a separate
+key named cineverse_vercel_prod. Do not reuse the test label, database password,
+anon key, service role JWT or publishable key. Store the value only in Vercel's
+Secret/Sensitive type. Do not put either setting in client JS or VITE_ or NEXT_PUBLIC_
+variables. Don't use an inline CLI flag or screenshot. A test key name is not a key.
+Keep your working local test key until verification, then revoke it if no longer needed.
+
+Most projects only need those two variables. Vercel supplies VERCEL_ENV and
+VERCEL_PROJECT_PRODUCTION_URL when system variables are enabled. Leave CV_HOST unset.
+If you later add a domain or if the primary hostname is incorrect, set CV_HOST explicitly
+to your own primary hostname, e.g. cineverse-studio-example.vercel.app (no https://,
+slash or port), then redeploy. Never use a wildcard. If your Vercel account has a global
+CV_HOST or build command override from another project, remove only that override here.
+Set Production to the same Supabase project on every redeploy. No local DB fallback.
+
+4. Send the reviewed copy to Vercel
+Still in the new Vercel folder check:
+    Get-Location
+    npx.cmd vercel@latest env ls production
+
+Check the two variable NAMES, not their values. Check that the team/owner is correct.
+Never upload .env files, keys, .venv, old data or laptops' profiles. Use only this
+fresh site directory. Ensure the preset is Flask, root ./, no custom output directory.
+Only when you want to publish this copy:
+    npx.cmd vercel@latest --prod
+
+No Vercel token, Supabase key, paid plan, Docker, GitHub upload or model rebuild belongs in
+this command. Check the Build and Runtime logs in Vercel. It may take time to prepare
+the Linux wheels and initialise the movie index. Open the PRIMARY PRODUCTION DOMAIN from
+the project's Domains page after the build (often the short .vercel.app URL), not a
+unique deployment hostname, Vercel dashboard URL, an embed or preview. Preview routes
+are deliberately closed. Wrong hostnames can give a 400/403 even when the site works.
+The .python-version file selects Python 3.12, Flask uses main:app, Vercel runs in Mumbai.
+One worker project under Vercel: no gunicorn, public/ directory or manual redirects.
+No automatic Git deploys are set up when using only the CLI.
+
+5. Verify publicly with a disposable demo account
+Replace production-url with the site's own domain (not the Supabase URL).
+    https://production-url/healthz   --> {"status":"ready"} (Flask started)
+    https://production-url/readyz    --> {"status":"ready"} (Flask can reach the SQL function)
+Optional read-only check (requires only the public address, no passwords):
+    Set-Location C:\Projects\CINEVERSE
+    .\.venv\Scripts\python.exe .\vercel_setup\check_live.py
+
+Use a new demo username and a unique 15+ character passphrase on your HTTPS app.
+Like A, mark B seen, put C on Watchlist, rate D. Test a recommendation.
+In a second browser or private window verify a clean guest library, then sign in to
+that account and confirm all four choices. Check sign-out and a fresh sign-in.
+To test persistence through a redeploy, rerun npx.cmd vercel@latest --prod from the
+SAME Vercel-only directory. Do not reset Supabase. Sign in on the same primary domain.
+Try a second test account: none of the first account's private data should appear.
+No email recovery or verification is included. Keep the demo limited to invited users
+until you have your own registration protections, backup, deletion and recovery policies.
+A paused Supabase project must be resumed from its dashboard for accounts to work.
+
+If there is a problem
+- No Vercel folder created: do not deploy. Send only the terminal error after redaction.
+- 404 preview disabled: open Production. 503 not configured: check the two production
+  variables, system variables and Vercel scope. Check VERCEL_ENV=production is injected.
+- If a trusted guest request works but /readyz fails, check Supabase status, data API,
+  project domain, 01_profiles.sql protocol and the SECRET key. Never disable TLS or RLS.
+- 400/403: use the assigned primary domain and HTTPS. Do not weaken CSRF or Host checks.
+- 500: inspect the first relevant Vercel function log and Python build versions.
+- If the standard Python size limit is exceeded, note the reported UNCOMPRESSED size.
+  Vercel has a Large Functions beta for eligible projects, but the kit does not sign
+  you up for that or require it. Check project eligibility and terms first; do not
+  remove trained assets, authentication or metadata at random. A local estimate isn't
+  a promise. The runtime build size, peak RAM, latency and actual usage need host checks.
+- If any secret is exposed, rotate it and replace the affected Vercel setting. Changes
+  to variables apply on a NEW deployment, not to a running deployment.
+- No deployment has been performed by the preparer. This kit is not a full security
+  assessment, nor is it a test of your particular cloud host or database credentials.
+  Keep previews private; use permitted datasets and review your host's usage policies.
+

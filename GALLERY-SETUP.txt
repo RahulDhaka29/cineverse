@@ -1,0 +1,72 @@
+CINEVERSE  /  Poster gallery and film details
+Windows + Flask. Local research demo.
+
+Extract this ZIP into your working CINEVERSE project, beside cinema.py.
+Do not extract to a subfolder named Movie-Art. No notebooks, model weights,
+ratings, project dependencies, app services or existing UI files are replaced.
+
+In VS Code PowerShell, stop your old Flask server with Ctrl+C, then:
+.\.venv\Scripts\python.exe .\gallery.py --plots
+
+Open http://127.0.0.1:5000 in the same browser. The homepage spotlight
+has previous and next controls. Click a poster, a film title or Details
+in search, My films or recommendations to read the film's own information.
+Use the same hostname and port for local saved likes and seen films.
+To return to the previous version, stop this one and run your old Flask command.
+
+What's included
+  * Gallery contains external image paths, identifiers and display runtimes,
+    not copies of posters. It can run without a TMDB developer account.
+  * Titles and genres come from the project's movies.parquet. Search and
+    recommendations use the existing Flask endpoints, in the original order.
+  * The compressed index covers the MovieLens 32M ID space. The app restricts
+    lookups to the supported movie IDs in the local ranker. The printed
+    coverage is for that local set. Counted references can break or change.
+  * The first 12 matching features and some extra films have original short
+    synopses. --plots pulls Asaniczka's public ZIP once (~263 MiB in testing)
+    to add available catalogue overviews. Source size and coverage can vary.
+    You'll need about 500 MiB of free space. Only the filtered plot index
+    remains in instance/gallery. It is read locally on subsequent launches.
+  * Start normally after that with .\.venv\Scripts\python.exe .\gallery.py
+    If a ZIP request fails, artwork references and starter text still work.
+    Use the original archive from the Kaggle link in the credits, then run
+    .\.venv\Scripts\python.exe .\gallery.py --zip "$HOME\Downloads\archive.zip"
+    Adjust the filename if necessary. Keep the ZIP compressed.
+  * To inspect coverage and probe two real image URLs, use
+    .\.venv\Scripts\python.exe .\gallery.py --check
+    The image servers are image.tmdb.org and static.tvmaze.com. An ID
+    reference is not a guarantee of a downloaded file. If a poster can't
+    load, the page keeps the film title and tries a still when available.
+    Check the browser's network panel for image errors. You can supply your
+    own permitted local image at instance/gallery/posters/<movieId>.jpg
+    (for example 6371.jpg), then restart the server. Local images take priority.
+  * Synopsis and runtime coverage varies. Years follow MovieLens; runtimes
+    are display metadata only, not approval for the watchlist planner.
+  * No sign-in, links.parquet, new pip packages or model retraining needed.
+    Movie profile data stays in the browser; external image hosts receive
+    ordinary web image requests and Kaggle receives the initial ZIP request.
+
+Credits and research-use conditions
+  The transformed identifier mapping is derived from GroupLens' MovieLens
+  32M links.csv. See gallery-data/MovieLens-terms.txt for the original
+  conditions. Research use only. Retain these terms and attribution.
+  https://grouplens.org/datasets/movielens/32m/
+  F. Maxwell Harper & Joseph A. Konstan, The MovieLens Datasets: History
+  and Context, ACM TiiS 5(4), 2015. https://doi.org/10.1145/2827872
+  Image path and runtime metadata: adapted from Asaniczka's Full TMDB
+  Movies Dataset, TMDB_movie_dataset_v11.csv. The initial overview import
+  reads a current local or online copy from the same source.
+  https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies
+  ODC Attribution License https://opendatacommons.org/licenses/by/1-0/
+  Match rule: same TMDB + IMDb ID; if mismatched or absent, prefer a single
+  matching IMDb ID. Accept TMDB with missing external ID and title/date
+  evidence. Leave unresolved mismatches blank. 4241 is a reviewed alias
+  of 174533 in this image index, not a merge in the recommendation model.
+  Pokemon Origins is linked separately to its TVmaze record by IMDb ID.
+  https://www.tvmaze.com/shows/5728/pokemon-origins
+  https://www.tvmaze.com/api
+  This product uses the TMDB API but is not endorsed or certified by TMDB.
+  Image rights belong to their respective owners. See https://www.themoviedb.org/
+  and https://developer.themoviedb.org/docs/faq for credits and terms.
+  Review all provider terms before any public, commercial or revenue use.
+  Do not commit your generated local plot index, photos, secrets or models.

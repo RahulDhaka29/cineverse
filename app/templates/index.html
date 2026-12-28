@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CINEVERSE · For you</title>
+
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    background: #101116;
+    color: #f6f5f1;
+    font: 16px/1.5 system-ui;
+  }
+  main { max-width: 1100px; margin: auto; padding: 32px 5% }
+  header { color: #c7f98b; font-weight: 850; letter-spacing: .16em }
+  h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    letter-spacing: -.045em;
+    margin: 30px 0 4px;
+  }
+  h2 { font-size: 19px; margin: 0 0 10px }
+  p, small { color: #b5b8c4; margin: 0 0 16px }
+  section {
+    background: #1a1c24;
+    border: 1px solid #30333f;
+    border-radius: 18px;
+    padding: 20px;
+    min-width: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 24px;
+  }
+  form, .film, .actions { display: flex; align-items: center; gap: 8px }
+  input, button { font: inherit; border: 0; border-radius: 9px; padding: 10px 13px }
+  input {
+    flex: 1;
+    min-width: 0;
+    background: #101116;
+    color: white;
+    border: 1px solid #494d5a;
+  }
+  button {
+    cursor: pointer;
+    background: #303440;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  button:hover { background: #444a59 }
+  .primary { background: #c7f98b; color: #132111 }
+  .primary:hover { background: #a8e964 }
+  button:disabled { opacity: .5; cursor: default }
+  .film { padding: 13px 0; border-bottom: 1px solid #30333f }
+  .film div { flex: 1; overflow-wrap: anywhere }
+  .film small { display: block; margin: 3px 0 0 }
+  .actions { flex-wrap: wrap; margin-bottom: 18px }
+  #method { color: #c7f98b; font-size: 14px }
+  #status { margin: 12px 0 0 }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr }
+    section { padding: 14px }
+  }
+</style>
+
+<main>
+  <header>CINEVERSE</header>
+  <h1>What do you like watching?</h1>
+  <p>Like a few films to get your top 10. Mark others as seen to leave them out.</p>
+
+  <form id="search">
+    <input id="query" aria-label="Film title"
+           placeholder="Try The Matrix or Cinderella 1950"
+           maxlength="150" required>
+    <button class="primary">Search</button>
+  </form>
+  <p id="status" role="status">Your choices reset when you reload this page.</p>
+
+  <div class="grid">
+    <section>
+      <h2>Find a film</h2>
+      <div id="matches"></div>
+    </section>
+    <section>
+      <h2>Your picks</h2>
+      <div class="actions">
+        <button id="go" class="primary" disabled>Get my top 10</button>
+        <button id="clear">Clear all</button>
+      </div>
+      <div id="picks"></div>
+    </section>
+  </div>
+
+  <h2 id="heading" hidden style="margin-top:28px">
+    Your top 10 · <span id="method"></span>
+  </h2>
+  <div id="films"></div>
+</main>
+
+<script>
+const el = id => document.getElementById(id);
+const picks = new Map();
+let matches = [], version = 0, searchId = 0;
+const say = text => el("status").textContent = text;
+
+async function api(url, options) {
+  const response = await fetch(url, options);
+  if (!response.ok) {
+    throw Error("Request failed (" + response.status + "). Check the terminal.");
+  }
+  return response.json();
+}
+
+function row(target, film, detail, actions) {
+  const line = document.createElement("div");
+  line.className = "film";
+
+  const name = document.createElement("div");
+  name.textContent = (film.rank ? film.rank + ". " : "") + film.title;
+
+  const sub = document.createElement("small");
+  sub.textContent = detail;
+  name.append(sub);
+  line.append(name);
+
+  for (const [label, fn] of actions) {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.onclick = fn;
+    line.append(button);
+  }
+  el(target).append(line);
+}
+
+function showMatches() {
+  el("matches").replaceChildren();
+  for (const f of matches) {
+    const chosen = picks.get(f.movieId);
+    row("matches", f, chosen ? chosen.kind : "", [
+      ["Like", () => choose(f, "Liked")],
+      ["Seen", () => choose(f, "Seen")]
+    ]);
+  }
+}
+
+function choose(f, kind) {
+  if (kind) {
+    picks.set(f.movieId, {title: f.title, movieId: f.movieId, kind});
+  } else {
+    picks.delete(f.movieId);
+  }
+
+  version++;
+  el("heading").hidden = true;
+  el("films").replaceChildren();
+  el("picks").replaceChildren();
+  showMatches();
+
+  let likes = 0;
+  for (const p of picks.values()) {
+    if (p.kind === "Liked") likes++;
+    row("picks", p, p.kind, [["Remove", () => choose(p, null)]]);
+  }
+  el("go").disabled = !likes;
+  say(likes + " liked · " + (picks.size - likes) + " seen only");
+}
+
+el("search").onsubmit = async event => {
+  event.preventDefault();
+  const id = ++searchId;
+  const q = el("query").value.trim();
+
+  try {
+    const found = await api("/api/search?q=" + encodeURIComponent(q));
+    if (id !== searchId) return;
+    matches = found;
+    showMatches();
+    say(found.length
+      ? "Choose Like or Seen below."
+      : "No supported match. Try a shorter title.");
+  } catch (err) {
+    if (id === searchId) say(err.message);
+  }
+};
+
+el("go").onclick = async () => {
+  const id = ++version;
+  const data = {liked: [], seen: []};
+
+  for (const p of picks.values()) {
+    data[p.kind === "Liked" ? "liked" : "seen"].push(p.movieId);
+  }
+
+  el("go").disabled = true;
+  say("Finding your films…");
+
+  try {
+    const result = await api("/api/recommend", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    });
+
+    if (id !== version) return;
+    if (result.status !== "ok") {
+      return say("No list available: " + result.status);
+    }
+
+    el("films").replaceChildren();
+    el("method").textContent = result.method;
+    el("heading").hidden = false;
+
+    for (const f of result.films) {
+      row("films", f, f.genres.split("|").join(" · "), [
+        ["Watched", () => {
+          choose(f, "Seen");
+          el("go").click();
+        }]
+      ]);
+    }
+
+    say("Your recommendations are ready.");
+    el("heading").scrollIntoView({block: "nearest"});
+  } catch (err) {
+    if (id === version) say(err.message);
+  } finally {
+    if (id === version) el("go").disabled = false;
+  }
+};
+
+el("clear").onclick = () => location.reload();
+</script>
+</html>

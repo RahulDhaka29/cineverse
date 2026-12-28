@@ -1,0 +1,65 @@
+CINEVERSE | Hindi first, not Hindi only
+---------------------------------------
+Local, optional upgrade for a working variety.py installation.
+Keep your existing Compare, Ratings, Studio, Gallery, project metadata,
+scores, film-only model, user database, and virtual environment in place.
+
+1. Stop the server (Ctrl+C). Extract this ZIP directly to C:\Projects\CINEVERSE
+   so mood.py sits next to variety.py. Merge the app folders. The new .csv.gz
+   belongs in app and must stay compressed. No existing launcher is overwritten.
+2. From PowerShell in C:\Projects\CINEVERSE:
+   .\.venv\Scripts\python.exe .\mood.py --check
+   If it passes:
+   .\.venv\Scripts\python.exe .\mood.py
+3. Open http://127.0.0.1:5000 in your usual browser, Ctrl+F5.
+   For you > More like these > Focus on: Thriller > Prefer Hindi (on).
+   The original list is the default. These controls are temporary, not changes to
+   your account. More variety remains an optional reshuffle after ranking.
+   To return: stop with Ctrl+C, then run .\.venv\Scripts\python.exe .\variety.py
+
+What to try
+-----------
+In a private window, like War (2019), Dhoom (2004) and Don (2006).
+For a clean comparison leave More variety off. Pick Thriller, compare language
+labels with Prefer Hindi off and on, and look in Details for the original language.
+Pick Any genre if you still want a Hindi preference without a thriller restriction.
+Turn off Prefer Hindi to restore the regular content order. EqualRank does not
+use this control. To remove a different version of a title, use Seen for that ID.
+
+How it works
+------------
+Only the optional content list uses this rule. Liked and seen IDs are excluded.
+Thriller accepts a Thriller tag from either MovieLens or a linked TMDB record.
+A prior action like gives a small action boost within that focus. Other genre
+filters keep using MovieLens tags. Missing or inaccurate tags can affect matches.
+The language preference is applied before taking the ten results. It tries two
+competitive Hindi originals per three positions, then the highest remaining
+match in any language (including Hindi). A promoted candidate needs at least
+60% of the best eligible candidate's ranking score. Not a predicted probability.
+Unfilled positions are open to every language. Nothing is forced; the result
+can be entirely Hindi or have no Hindi movies. More variety can subsequently
+reorder these same IDs. These are product choices, not tuned or validated gains.
+A genre selection can yield fewer than ten results if too few candidates qualify.
+Original language refers to a metadata label, not dubbing, subtitles, country of
+origin, platform availability or every language spoken in a film. Unknown
+language is not treated as English or Hindi. No external calls for preferences.
+There is no change to the saved EqualRank model, training data or outcomes.
+The control does not modify group recommendations.
+
+Metadata and provenance
+-----------------------
+The compressed, offline lookup is a derived metadata index, not raw ratings,
+profile data, images, or plots. It contains numeric TMDB/IMDb IDs, original
+language codes and selected genre flags. Both IDs must match the local gallery
+for the signal to apply. Conflicting and unmatched records receive no bonus.
+The app prints its own supported counts at startup. This is a catalogue snapshot,
+not the complete Hindi film industry and not a streaming catalogue.
+MovieLens 32M / GroupLens: https://grouplens.org/datasets/movielens/32m/
+TMDB metadata via Asaniczka's TMDB movie dataset, TMDB_movie_dataset_v11.csv:
+https://www.kaggle.com/datasets/asaniczka/tmdb-movies-dataset-2023-930k-movies
+This product uses TMDB data but is not endorsed or certified by TMDB.
+Keep the existing in-app credits. This local educational demonstration is not
+a commercial licence or a production server. Use the data sources under their
+respective terms and review them before public deployment or redistribution.
+The example checks use the installed model; no historical test year is rescored.
+Re-running --check does not change account choices or refit the model.

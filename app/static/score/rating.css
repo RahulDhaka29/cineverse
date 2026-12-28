@@ -1,0 +1,12 @@
+/* Keep the poster and recommendation rank clear. The community score belongs to the metadata. */
+.mlScore{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.45}
+.mlScore strong{color:#f6f7fa;font-weight:650;white-space:nowrap}
+.mlScore strong:before{content:"★";margin-right:.3em;color:var(--lime)}
+.mlScore .count{font-weight:400;white-space:nowrap}
+#facts .mlScore{display:flex;margin-top:7px;color:#e4e8eb;font-size:14px}
+#body .mlScore{display:flex;margin-top:8px;font-size:14px}
+#body .mlSource{font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}
+.film small .mlScore{font-size:inherit;margin-right:7px}
+.film small .mlScore strong{font-weight:600}
+.film small{line-height:1.6}
+@media(max-width:760px){#facts .mlScore{font-size:13px}.film small .mlScore{margin-right:5px}}

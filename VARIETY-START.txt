@@ -1,0 +1,39 @@
+CINEVERSE | Optional display controls for Compare
+=================================================
+Requires your existing working compare.py setup including cv_lens.py,
+ratings.py, local scores, Studio, model and gallery. No downloads of
+datasets, notebook runs or retraining needed. This zip does not ship data.
+
+Stop Flask with Ctrl+C. Merge the ZIP contents into C:\Projects\CINEVERSE.
+The new variety.py should be next to compare.py. Do not delete any app folder.
+If you have files under these same new names already, back them up first.
+
+PowerShell
+  cd C:\Projects\CINEVERSE
+  .\.venv\Scripts\python.exe .\variety.py --check
+  .\.venv\Scripts\python.exe .\variety.py
+
+Wait for the check to pass before starting the server. Open the same local
+address as before, normally http://127.0.0.1:5000 and press Ctrl+F5.
+For a quick check in a private window, like Toy Story (1995), Finding Nemo
+(2003) and Ratatouille (2007). For you > More like these > More variety.
+Switch it off to get exactly the original content order for those same inputs.
+There may be no change for some inputs. The toggle resets on leaving For you.
+To return to the previous UI, Ctrl+C, then run:
+  .\.venv\Scripts\python.exe .\compare.py
+
+What this changes
+-----------------
+More variety is opt-in. It keeps the first pick and reorders only the existing
+More like these results. It uses the first words of each title (ignoring
+certain numbers, articles and subtitles) to group likely repeats. It also
+slightly favours matches to different liked movies. The rule may miss some
+sequels and group unrelated titles. It is not a verified franchise graph.
+The original EqualRank results remain unchanged. The same liked and seen
+exclusions and any genre filter still apply. No new language filter.
+If a different movie ID has the same name as a like, look for the year and
+the note below it. Movie titles alone do not determine film identity.
+This check tests behaviour, not satisfaction or improved NDCG. Date cutoffs,
+training, ratings, profile format and stored account choices are unchanged.
+This launcher is for local Flask development. The number of posters, plot
+vectors and audience ratings is not used as a test of recommendation quality.

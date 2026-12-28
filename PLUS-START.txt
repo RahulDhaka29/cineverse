@@ -1,0 +1,102 @@
+CINEVERSE  /  STUDIO PLUS
+Windows · incremental update for the working mood.py installation
+
+START
+1. Stop the old terminal server (Ctrl+C). Close other processes writing the
+   local account database. As a precaution copy your existing instance folder
+   to a private backup OUTSIDE the project. Do not include it in Git.
+2. Extract the zip contents into C:\Projects\CINEVERSE. Merge the app
+   directory. You should see plus.py and mood.py side by side. Don't replace
+   app with an empty folder and don't move the files inside cvplus.
+   If you previously added a file with one of these names, compare it first.
+3. In the VS Code PowerShell terminal:
+   cd C:\Projects\CINEVERSE
+   .\.venv\Scripts\python.exe .\plus.py --check
+   .\.venv\Scripts\python.exe .\plus.py
+   Open http://127.0.0.1:5000/ and press Ctrl+F5. If the check fails, keep
+   the output, fix the missing prerequisite first and don't run setup again
+   blindly. Use --port 5050 if port 5000 is already occupied.
+
+REQUIRES
+Your current Studio + ratings + compare + variety + mood installation,
+including the supported catalogue, ratings summary, content data, local
+models, Python environment, styles and profile helper. Uses local packages
+including pandas, parquet support, scikit-learn, scipy and Flask. This is
+not a replacement repo. No Colab, new training, full ratings download or
+API key is required. Artwork still uses your original gallery sources;
+a missing or blocked image has the existing fallback. Movie metadata is
+not equally complete for all searchable titles.
+
+The update adds files under app/static/plus, app/templates/studio_plus.html,
+cvplus and plus.py. No previous application file is replaced. Normal Plus
+startup adds two tables to the local SQLite account database if absent; it
+does not delete the existing account or choice tables. The check uses a
+temporary database to test the new account changes. Stop Plus with Ctrl+C.
+To return to your previous interface, run:
+   .\.venv\Scripts\python.exe .\mood.py
+The old interface won't show Plus-only fields. This is a localhost build,
+not a hosted service or a production authentication review.
+
+QUICK TOUR
+• Discover → Ask for a film. Try: Hindi thrillers after 2000 without horror
+  or: "The Matrx (1999)" (include the double quotes). This is rule-based
+  parsing with title similarity, not free-form chat. Read the match label
+  and year, including for remakes. Original-language requests are strict;
+  Hindi doesn't mean Hindi dubbing. Results come in pages of 20. The first
+  request may take longer while the local text index is built. Metadata,
+  languages and recommender eligibility differ. Unknown values can't meet
+  a strict language or time requirement. The ordinary title search remains.
+• For your example: like War (2019), Don (2006) and Dhoom (2004). Open the
+  personal list, More like these, choose Thriller and Prefer Hindi. This
+  favours Hindi originals without banning good matches in other languages.
+  Try More variety separately. These settings do not edit EqualRank.
+• Open a supported film's Details → Find similar films. The suggestions
+  compare plots and genres and omit the source, likes and seen films.
+• Use + to save a film for later. A saved film isn't automatically seen,
+  liked or removed from recommendations. Details → stars is different from
+  the public MovieLens score. Clear removes your rating. Mark Seen if you
+  want a rated film to stay out of recommendations. Watchlist → My ratings.
+• In the personal view, the Taste summary describes supported likes. Open
+  Taste preview after five eligible star ratings. It compares a separate
+  explicit-star signal with the historical film basis. It does not train a
+  new model or reorder the top ten. Some titles have no basis or estimate.
+  With exactly five eligible ratings (and no others), the adjustment is
+  shared across candidate films; longer histories can use taste direction.
+  These 4+ estimates are conditional on rating the film, not future viewing
+  probabilities, and haven't been validated for arbitrary website users.
+• The personal view can also show up to three less-rated films with 20–499
+  historical ratings. They are separate from the top ten, not replacements.
+  The source label tells you what the installed bundle can supply. The row
+  uses ALS + ItemKNN when a compatible graph is available, ALS alone without
+  it, or plot/genre overlap as a fallback. This is a live-profile adaptation.
+• Watch together: add the other person's likes, run the comparison, then
+  choose the third tab. One compromise pick minimises the worse of the
+  two ranks; two different choices follow from the alternating list.
+  Recommendations exclude both histories. This is an exploratory shortlist
+  for a discussion, not a group vote. The original two modes remain.
+• Watchlist → Plan a movie night. Choose films from the watchlist or your
+  top 10. Select up to 30 and assign priority 1–5. Choose one or two time
+  slots with a start, minutes and exact number of films (one or two each).
+  No repeats. Use the break and buffer fields. After editing, rebuild.
+  An unverified runtime can be entered manually for this plan. The audited
+  time table is deliberately small: 205 strict and 13 upper estimates;
+  estimates are opt-in. A gallery duration does not automatically qualify.
+  The schedule, manual times and priorities are temporary. The queue stays.
+
+STORAGE AND SCOPE
+Guest ratings and watchlist use this browser and site address only. Private
+browsing or clearing site data can lose them. Other users of the same
+browser profile can see guest data. Sign in first if you want the server to
+remember the new fields. Guest stars and watchlist aren't auto-imported.
+Account data belongs to this server's existing instance folder. Keep that
+folder private and persistent. Do not upload the account database or secrets.
+
+This is a functional integration, not a claim that every research experiment
+is a serving feature. The frozen evaluation applies to the original individual
+ranking under its test protocol, not to new profiles, optional switches,
+stars, groups, search or planning. The local less-rated row uses the current
+ratings window. The compact film basis and coefficients support the taste
+preview. No user factor table or raw personal histories are in this ZIP.
+The runtime planner uses the included per-film pilot. The old catalogue
+and model files are used as installed. No reserved ratings are needed.
+

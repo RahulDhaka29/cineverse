@@ -1,0 +1,126 @@
+CINEVERSE | Studio Plus | Cloud staging kit for VS Code on Windows
+=================================================================
+Your current app and SQLite demo continue to work as before. Nothing in this download
+logs in to a provider, deploys a service, or imports laptop accounts automatically.
+Use a new, dedicated Supabase project. This is a staging kit, NOT a security audit.
+
+A. START OFFLINE (no credentials, no billing, no GitHub changes)
+1. Stop the preview with Ctrl+C. Place this kit in C:\Projects\CINEVERSE\cloud_setup\
+   so that cloud_setup\prepare.py is directly inside that directory.
+   Do NOT copy the cloud_* files over the local source files.
+2. From VS Code PowerShell:
+   Set-Location C:\Projects\CINEVERSE
+   .\.venv\Scripts\python.exe .\cloud_setup\prepare.py
+   if ($LASTEXITCODE -ne 0) { throw 'Stop here. Check the first error.' }
+   $site = (Get-ChildItem -Directory ..\CINEVERSE-cloud-* | Sort-Object Name -Descending | Select-Object -First 1).FullName
+   Write-Host $site
+   .\.venv\Scripts\python.exe -c "import argon2; print('Password library ready')"
+
+   If argon2 is missing, run:
+   .\.venv\Scripts\python.exe -m pip install "argon2-cffi>=25.1,<26"
+
+3. Verify that the new folder matches the output printed by prepare.py. Then run:
+   .\.venv\Scripts\python.exe .\cloud_setup\check_export.py "$site"
+
+This tests the exported Flask application in-process, with the same recommendation bundle
+you just previewed. It uses no cloud account or network database. No web server is started.
+A missing input means STOP: do not upload the local project as a workaround. Keep the
+original SQLite file private, including when asking for help. No retraining is needed.
+You can still run .\.venv\Scripts\python.exe .\release_preview.py for local-only mode.
+
+B. THE ACCOUNT DATABASE (once, after A passes)
+1. Visit https://supabase.com/dashboard and create a new, separate project. Remember to
+   keep your project login and database password private. Leave Data API enabled with
+   the public schema available; do not add cineverse_private to exposed schemas.
+2. Open cloud_setup\01_profiles.sql in VS Code. Read it, then copy the entire SQL text
+   into the SQL Editor for this new project and run once as the project owner.
+   The final result should indicate protocol 1. Re-running is not a data importer.
+   If an error occurs, stop and review. Never enable public table access to fix it.
+3. In project settings locate the HTTPS project URL (not the PostgreSQL URI) and an
+   API secret key beginning sb_secret_. This is not the anon/publishable key, the
+   database password, an old JWT service-role token, or your dashboard password.
+   The secret gives broad server authority. Never commit it, share it, send it to
+   the browser or paste it into chat. Create a dedicated server key for this demo.
+   Prefer separate keys for local verification and hosting. Revoke the test key
+   when done. If a key is ever exposed, rotate it immediately.
+4. From C:\Projects\CINEVERSE with $site still set to the new cloud copy, run:
+   .\.venv\Scripts\python.exe .\cloud_setup\verify_account.py "$site"
+   Type the project URL at the first prompt and the secret at the hidden prompt.
+   Do NOT put the secret in a PowerShell command, Git file, notebook or screenshot.
+   On error, review only redacted messages. A 404 can mean the SQL function is
+   missing or not visible to the Data API. Check grants, project status and URL.
+   Do not disable TLS or make the schema accessible to everyone.
+
+The verifier sends a generated dummy identity, hashed passphrase, session digests
+and synthetic film choices to your own project via the Flask profile endpoints.
+It normally removes its temporary profile on completion. If the connection fails,
+a cvqa_ profile may be left behind. Do not delete any genuine accounts.
+These are CINEVERSE username/passphrase accounts, not Supabase Auth users.
+Check counts without displaying private names, hashes, movies or session data:
+    select count(*) as accounts from cineverse_private.accounts;
+The automatic probe normally leaves this count unchanged. Make a new test user
+through the actual website for the final signup / persistence test.
+
+C. HOST (choose after verifying the database)
+1. Use a private repository containing ONLY the newly generated CINEVERSE-cloud-...
+   folder contents at the repository root. Review every staged file and the terms
+   of MovieLens, artwork, plots and third-party metadata before sharing. Keep the
+   source, deployment kit, instance/studio, test files, raw data, .git history,
+   notebooks, virtual environments, credentials and user profiles out of the upload.
+   The two exported instance subfolders are movie metadata and ratings summaries.
+   The film-only ranker still uses your learned weights. No private profile DB goes
+   into the Docker image. Never run 'git add .' in the original project for this.
+2. Choose an HTTPS Docker web service with ~2 GiB RAM to start, one worker, 3 threads
+   and outbound HTTPS to your Supabase project. Start from the supplied Dockerfile,
+   not Flask's debug server. gunicorn_conf.py reads PORT or uses port 7860.
+   Gunicorn runs on Linux; check_export.py uses Windows Flask's test client.
+   Docker Space metadata is optional; not every provider supports free Docker builds.
+   Do not purchase anything until you have checked plans, memory and usage caps.
+3. Set the following values in your hosting provider's environment settings:
+       SUPABASE_URL          HTTPS project URL with no path
+       SUPABASE_SECRET_KEY   server secret, marked secret, runtime only
+       CV_HOST               exact public hostname, e.g. your-site.example.org
+   CV_HOST has no https://, port or slash. Set just one canonical HTTPS hostname and
+   redirect any other domains at your host. Some platforms supply an external hostname
+   automatically. If startup stops at the hostname check, configure CV_HOST and restart.
+   The proxy must preserve the real hostname. Browser writes require a matching Origin
+   and a same-origin client. Do not disable these checks. Open the app on its direct
+   HTTPS address, not inside an iframe. A new domain means a new browser cookie.
+4. Load /healthz at the direct HTTPS address for app liveness. Then /readyz should
+   report ready when Flask can reach the profile function. Use a health probe with
+   the correct host header. Do not log request bodies or keys. Plain HTTP and the
+   original localhost preview do not test the hosted cookie or hosted accounts.
+5. Keep the SAME Supabase project when replacing your app container. Do not generate
+   a new database for every release. Review availability, backups, deletion, inactivity
+   and retention policies; free projects can pause. Back up and test restoration before
+   inviting real users. Paused or unreachable DB = signed-in writes fail rather than
+   silently falling back to disposable storage. Monitor RAM under load.
+
+D. FINAL ACCEPTANCE TEST (before sharing the URL)
+- Open the actual HTTPS app. Create an account with a unique demo passphrase.
+- Like film A, mark B seen, add C to Watchlist and rate D. Reload; check all four.
+- In another browser's private window, confirm guest choices are separate. Sign in
+  to the same account. Verify the choices. Sign out and try a wrong password.
+- Restart or redeploy the web app only. Keep the same database. Sign in again in a
+  fresh browser, and verify the exact same four choices without copying guest picks.
+- Sign in as a different test user and check that no other profile data appears.
+- Test a recommendation, posters, search, pair mode and planner after deployment.
+- Monitor /readyz and hosting logs without recording any sensitive content.
+
+BOUNDARIES
+The local database remains private and untouched. Cloud profiles start empty:
+existing local usernames, sessions, hashes, guest storage and choices are not migrated.
+If you need to retain existing local accounts, handle migration BEFORE opening public
+registration, with backups and explicit collision handling. Do not upload SQLite.
+Guest choices stay in that browser. Signed-in Likes, Seen, stars and Watchlist sync to
+the linked account. A star rating alone does not replace a Like. Do not assume guest
+choices, temporary pair picks or a planner session are copied to a new account.
+Only the tested release UI order is exported. Neither recommendation model is retrained.
+Argon2id hashes, not raw passphrases, are stored in PostgreSQL. A secure session cookie
+is separate from the account. Signing out revokes that browser session. Use HTTPS.
+This is a portfolio staging system: no email verification, recovery, user-controlled
+account deletion UI, external security review or guaranteed backups. Before opening
+registration beyond a small demo, add abuse controls at the edge, resource limits,
+appropriate privacy and deletion policies, recovery and a load test. Do not use real
+personal passwords for testing. Treat this release as private until approved.
+

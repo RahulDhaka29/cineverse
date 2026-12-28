@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Cineverse · Discover</title>
+<link rel="stylesheet" href="/static/gallery/style.css">
+<link rel="stylesheet" href="/static/studio/add.css">
+<link rel="stylesheet" href="/static/score/rating.css">
+<link rel="stylesheet" href="/static/variety/style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="/" class="brand"><i></i>CINEVERSE</a>
+<nav><button id="home">Discover</button><button id="personal">For you</button><button id="library">My films <span id="count"></span></button><button id="pairNav">Watch together</button></nav>
+<form id="search"><input type="search" id="q" placeholder="Search films" aria-label="Search films by title or year" maxlength="150" autocomplete="off"><button aria-label="Search">⌕</button></form>
+<button id="profile" aria-haspopup="dialog"><span id="avatar">G</span><span id="who">Guest</span><span id="accountHint">Sign in</span></button>
+</div></header>
+<main class="wrap">
+<section id="hero" aria-label="Featured films" hidden>
+<div class="intro">
+<b>IN THE SPOTLIGHT</b>
+<div id="story" aria-live="polite" aria-atomic="true"><h1 id="headline"></h1><div id="facts"></div><p id="summary"></p></div>
+<div class="buttons"><button class="accent" id="info">Film details</button><button id="like"></button><button id="seen"></button></div>
+</div>
+<div class="steps"><button id="prev" aria-label="Previous featured film">‹</button><span id="slide"></span><button id="next" aria-label="Next featured film">›</button></div>
+</section>
+<section id="pairPanel" hidden>
+<div class="topline"><div><b class="eyebrow">TWO PEOPLE · ONE LIST</b>
+<h1>Watch together</h1></div><button class="quiet" id="endPair">End session</button></div>
+{% if duo %}
+<div class="seats">
+<div class="seat"><h3>You <span id="seatCount"></span></h3><div id="mine"></div><button class="textBtn" id="edit">Edit my films ↗</button></div>
+<div class="seat"><h3>Your friend</h3><div id="theirs"></div><button class="textBtn" id="pickFriend">+ Find a film</button></div>
+</div>
+<div class="topline"><p id="pairHint">Use separate likes. Films either person has liked or seen stay out of both lists.</p><button class="accent" id="pairGo">Find films for us →</button></div>
+<div class="switcher" id="modes" hidden><button id="alternate">10 options · Take turns</button><button id="shared">3 shared picks</button></div>
+{% else %}
+<p>This model bundle does not expose a single 64-column film factor table. Personal recommendations are unchanged. Check the Pair mode line in the terminal.</p>
+{% endif %}
+</section>
+<div id="notice" role="status"></div>
+<section><div class="row"><h2 id="heading">Pick your favourites</h2><button id="action" class="accent">Get my top 10 →</button></div>
+<p id="sub" role="status"></p>
+<div id="lensBar" hidden>
+ <div class="lensRow">
+  <div role="group" class="lensTabs" aria-label="Personal recommendation list">
+    <button id="lensOriginal" type="button" aria-pressed="true" aria-controls="grid">EqualRank</button>
+    <button id="lensTry" type="button" aria-pressed="false" aria-controls="grid">More like these</button>
+  </div>
+  <div class="lensOptions">
+  <button type="button" id="variety" aria-pressed="false" aria-controls="grid" hidden>More variety</button>
+  <label id="lensPicker" hidden>Focus on <select id="lensGenre" aria-label="Focus on a liked genre"></select></label>
+  </div>
+ </div>
+ <div id="lensDescription" role="status"></div>
+ <details id="lensHow"><summary>How are these picked?</summary><div id="lensExplanation"></div></details>
+</div>
+<div id="filterBar">
+<button id="filtersBtn" aria-expanded="false" aria-controls="filters">Filters <span id="applied"></span></button>
+<span id="searchCount" aria-live="polite"></span>
+<button id="clearFilters" hidden>Reset filters</button></div>
+<div id="filters" hidden>
+<label>Genre <select id="genre"><option value="">Any genre</option>{% for g in genres %}<option>{{g}}</option>{% endfor %}</select></label>
+<label>Exclude <select id="exclude"><option value="">None</option>{% for g in genres %}<option>{{g}}</option>{% endfor %}</select></label>
+<label>From <input type="number" id="first" min="1800" max="2100" placeholder="Year"></label>
+<label>To <input type="number" id="last" min="1800" max="2100" placeholder="Year"></label>
+<label>Max runtime <input type="number" id="minutes" min="1" max="1440" placeholder="Minutes"></label>
+<label class="check"><input type="checkbox" id="only"> Model-supported only</label>
+<button id="apply" class="accent">Apply</button>
+</div>
+<div id="tips"></div>
+<div id="grid"></div><div id="pager" hidden><button id="loadMore">Load more</button><p id="progress"></p></div></section>
+<footer>
+<p>Movie data from <a href="https://grouplens.org/datasets/movielens/32m/">MovieLens / GroupLens</a> and
+<a href="{{ data_page }}">Asaniczka’s TMDB dataset</a>. Pokémon Origins artwork via <a href="https://www.tvmaze.com/shows/5728/pokemon-origins">TVmaze</a>.</p>
+<p><a href="https://www.themoviedb.org/"><img src="/static/gallery/tmdb.svg" width="98" alt="TMDB"></a> &nbsp; This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+<p>Guest picks stay in this browser. Signed-in picks are saved on this CINEVERSE server. {% if not plots_ready %}Only featured plot summaries are installed. Run gallery.py --plots for more.{% endif %}</p>
+<p>MovieLens 32M · Community ratings through September 2022. Scores are out of 5 and are separate from your recommendations.</p>
+</footer>
+</main>
+<dialog id="detail" aria-labelledby="filmTitle"><button id="close" aria-label="Close film details">×</button><div id="body"></div></dialog>
+<dialog id="account" aria-labelledby="accountTitle">
+<button id="exit" aria-label="Close account window">×</button>
+<b class="eyebrow" id="signedLabel">GUEST MODE</b>
+<h2 id="accountTitle">Save your films</h2>
+<div id="loggedOut">
+<p>Keep exploring as a guest, or sign in to keep your library on this server.</p>
+<div class="switcher"><button id="signInTab">Sign in</button><button id="createTab">Create account</button></div>
+<form id="access">
+<label>Username<input id="username" name="username" autocomplete="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_]{3,32}" placeholder="e.g. moviefan"></label>
+<label>Passphrase<input id="password" name="password" type="password" required autocomplete="current-password" minlength="15" maxlength="128" placeholder="At least 15 characters"></label>
+<p id="rules" hidden>Use 3–32 letters, numbers or underscores for your username. Pick a new passphrase for this local demo. There’s no password reset.</p>
+<button id="submitLogin" class="accent">Sign in</button>
+</form>
+<button class="quiet" id="guest">Continue as guest</button>
+</div>
+<div id="loggedIn" hidden>
+<p id="accountStatus"></p>
+<div id="offer" hidden><p id="importText"></p>
+<button id="copyPicks" class="accent">Copy guest picks</button>
+<button id="skip" class="quiet">Keep separate</button></div>
+<button id="logout" class="quiet">Sign out</button>
+</div>
+<div id="accountError" role="alert"></div>
+</dialog>
+<script>const paired={{ duo|tojson }};</script>
+<script>const starters={{ starters|tojson }};</script>
+<script src="/static/variety/ui.js"></script>
+</body></html>

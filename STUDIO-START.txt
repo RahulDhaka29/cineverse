@@ -1,0 +1,83 @@
+CINEVERSE   /   Studio for Windows + Flask
+A local add-on for the working gallery.py version. No Colab or training.
+
+1. Stop the old server with Ctrl+C. In VS Code, open C:\Projects\CINEVERSE.
+   Extract the ZIP's contents into this folder, NOT a new subfolder.
+   cineverse.py should be next to gallery.py. Keep the existing app,
+   gallery_index.py, gallery-data, artifacts, downloaded plots and .venv.
+   This ZIP contains additions only, no models, posters or user databases.
+
+2. In PowerShell from C:\Projects\CINEVERSE, optionally run the local checks:
+
+   .\.venv\Scripts\python.exe .\studio_check.py
+
+   This uses your catalogue and, if available, film factors. Profile tests
+   use a separate disposable database. It does not retrain, read raw ratings,
+   call an image provider, or write test accounts to your working library.
+
+3. Run the new launcher:
+   .\.venv\Scripts\python.exe .\cineverse.py
+
+   Open http://127.0.0.1:5000 using your usual browser and the same address
+   as before (including port). If previously using localhost:5000, use that.
+   Ctrl+F5 refreshes cached UI files. A different browser, host, port or
+   private window won't see the same guest choices.
+   Return to the previous gallery anytime: stop with Ctrl+C and run
+   .\.venv\Scripts\python.exe .\gallery.py
+
+Try these in the browser
+- Guest is the default. Like a film. Mark another Seen. Reload and open My films.
+- Guest / Sign in > Create account. Use a local username (3-32 letters,
+  digits or underscore) and a NEW demo passphrase of 15-128 characters.
+  No email or password reset. If prompted, copy missing guest films or keep
+  separate. Copy leaves guest originals and never replaces account choices.
+  Account > Sign out returns to the browser's guest choices. Sign back in
+  to see saved choices. Shared browser? Sign out and remember guest choices
+  are visible to other users of that browser.
+- Stop and restart Studio. Saved accounts use instance/studio/profiles.sqlite3.
+  Back up this folder with the server stopped. Keep it private and out of Git.
+  Sessions expire after 14 days; film choices don't expire with the session.
+  An expired session or a conflicting change from another tab requires a
+  reload. If the server is unavailable, changes are not silently saved as guest.
+  One film has one state: liked or seen only. Press the same state to remove
+  it. Limits per profile: 100 liked, 1,000 seen-only films.
+- Search pokemon (no accent needed), then Load more. On the full ML-32M
+  catalogue the test query matched 29 records: 20 + 9. Search star for
+  more pages. Results from the same query append without changing earlier
+  rows; a new search or filter starts on the first page. This is not a
+  change to For you or Get my top 10.
+- Filters: include or exclude a genre, specify a release year range, set
+  a runtime cap in minutes, or limit results to the trained catalogue.
+  Unknown runtimes do not pass a time limit. Unknown genres are excluded
+  when excluding a genre. Runtime is for browsing, not a guaranteed fit.
+  Suggestions for some misspellings are optional, not automatic choices.
+- Supported records can influence the recommendations. Others can be
+  saved in My films but are labelled library-only and are not a training
+  signal. Poster and overview availability still depends on the existing
+  indexes, provider access and missing data. Local posters are preserved.
+- Watch together: like a supported film for yourself in Discover, then
+  select Watch together. Like a different film as your friend using the
+  starter cards or header search. Find films for us offers 10 alternating
+  options or 3 shared picks. The two personal ordinal ranks are not
+  percentages. No automatic selection. End session clears the friend's
+  temporary picks. A refresh or account change clears them too.
+- If Pair mode is unavailable, copy the Pair mode line in the terminal.
+  Watch together needs one complete finite 64-dimensional film factor
+  matrix aligned to movie IDs. No user IDs or user factors are needed.
+
+Scope and deployment
+- The launcher reuses the existing app and individual ranker. It replaces
+  the home view and uses /api/catalogue for paging. It does not change the
+  trained model or reproduce historical scores on interactive users.
+- Watch together adapts the two notebook ideas for fresh likes with an
+  implicit ALS solve, confidence 20 and regularisation 0.1. Both seats'
+  liked and seen films are removed before ranking; ties are deterministic.
+  This isn't a new test on MovieLens or a performance guarantee for new users.
+- Structured filters and spelling suggestions are a light local adaptation.
+  This is not a complete port of the discovery notebook, a chatbot or the
+  exact session planner. For you still uses the original local endpoint.
+- This build is a loopback demo only. It intentionally rejects public hosts.
+  A hosted release needs durable private storage, deployment configuration,
+  appropriate authentication/session review and a separate rights review for
+  data and artwork. Do not commit your instance folder. The ZIP does not
+  include any personal data or credentials.

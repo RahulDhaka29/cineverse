@@ -1,0 +1,94 @@
+CINEVERSE   |   Audience ratings for Studio   |   local research demo
+
+Use this with the working CINEVERSE Studio build (cineverse.py, studio_check.py,
+gallery.py, and the original ranker bundle). Keep the existing .venv.
+
+1. Stop Flask with Ctrl+C. Extract the ZIP contents directly into
+   C:\Projects\CINEVERSE. Merge the app folder. This patch adds new filenames;
+   it does not need to replace the existing Studio code or any trained model.
+   Check that ratings.py and cineverse.py are in the same directory.
+   The necessary dependencies are already in the Studio environment.
+
+2. PowerShell, in the project root:
+   .\.venv\Scripts\python.exe .\ratings.py --setup --check
+
+   If you already have ml-32m.zip, put it in Downloads or the project root
+   before running setup. Otherwise setup tries the official MovieLens 32M
+   download once (239 MB). It reads batches without extracting the CSV and
+   removes its temporary ZIP after the build. It does not remove your own ZIP.
+   If the ratings folder already exists and the saved snapshot is valid,
+   --setup reuses it. To rebuild from an explicit source, use --input.
+
+   Alternative if the download is slow or blocked (choose ONE):
+   .\.venv\Scripts\python.exe .\ratings.py --setup --check --input "D:\Data\ml-32m.zip"
+   .\.venv\Scripts\python.exe .\ratings.py --setup --check --input "D:\Data\ml-32m\ratings.csv"
+   .\.venv\Scripts\python.exe .\ratings.py --setup --check --input "D:\Data\train.parquet" "D:\Data\validation.parquet"
+
+   Substitute actual paths. For the last option use the two original chronological
+   history splits, with movieId, rating and timestamp (UTC Unix seconds or datetimes).
+   Do not mix them with the raw source, add the test set, or use a supported-only
+   matrix. If the Check output doesn't match the snapshot, don't bypass the checks.
+   To use only those earlier splits and avoid opening any later records use the
+   two-parquet option directly. The ZIP/CSV route reads the raw source in batches,
+   but ignores all rows dated October 2022 or later when forming aggregates.
+
+3. To run the site, including on later visits:
+   .\.venv\Scripts\python.exe .\ratings.py
+
+   Use http://127.0.0.1:5000 or your previous localhost hostname, same port
+   and browser. Ctrl+F5 once. The page still has all 12 spotlight films.
+   Test: browse, click Next, open Details, search pokemon, press Load more.
+   Spotlight and details show MovieLens + number of ratings; cards show /5.
+   All use the same movieId lookup, including My films and both pair lists.
+   For a missing value, check the details dialog. A film with fewer than 5
+   ratings has no displayed average. This threshold is a UI choice, unrelated
+   to which titles the recommendation model supports.
+
+4. Optional diagnostic at any time, in the same project root:
+   .\.venv\Scripts\python.exe .\taste_check.py
+   Uses Flask's test client on the local ranker. No need to run the server.
+   Three synthetic choices of film lists; it never signs in or changes your
+   likes. Different top tens are not evidence of better quality. Look at the
+   top 3-5 titles and check both relevance and unexpected repeats. Counts at
+   4 stars or above are historical interaction counts, not match probabilities.
+   Public fixture tests are not evidence of the quality of your trained weights.
+
+What changes:
+- One compressed table, instance/ratings/movielens_2022.csv.gz, per-film only.
+  No credentials, user IDs, individual scores, posters or trained weights
+  are added to the ZIP. Keep instance private. This is not a star-rating input.
+- Scores are the unweighted mean of the MovieLens 32M group's historical
+  ratings by movieId before 2022-10-01 00:00 UTC (rounded to one decimal).
+  They are not live, IMDb scores, rank positions or confidence estimates.
+  This display does not recompute or re-order the recommendations.
+- Snapshot totals and all supported movie IDs are checked against Notebook 11.
+  No rerun of model training, no new benchmark and no external per-film API.
+- This alternate launcher uses its own Studio template + script, and the
+  existing user storage, catalogue and recommendation routes. No accounts or
+  past choices are migrated. The original launcher still works unmodified:
+  stop with Ctrl+C, then run .\.venv\Scripts\python.exe .\cineverse.py
+  To stop using the upgrade simply use that command. Don't run both at once.
+
+Optional Drive shortcut (skip if the local setup already worked):
+  Use a temporary Colab session with Drive mounted, not a new model notebook.
+  Upload only cv_scores.py to /content through Colab's Files panel, then run:
+
+  from pathlib import Path
+  from google.colab import files
+  import cv_scores as cv
+  base = Path('/content/drive/MyDrive/CINEVERSE/data/splits/ml-32m/chronological_v1')
+  cv.save(cv.aggregate([base/'train.parquet', base/'validation.parquet']))
+  files.download(str(cv.OUT))
+
+  Adjust base only if your Drive folder differs. Copy movielens_2022.csv.gz
+  into C:\Projects\CINEVERSE\instance\ratings (create this subfolder).
+  Run .\.venv\Scripts\python.exe .\ratings.py --check and follow step 3.
+
+Data acknowledgement
+  MovieLens 32M, GroupLens, University of Minnesota.
+  https://grouplens.org/datasets/movielens/32m/
+  https://files.grouplens.org/datasets/movielens/ml-32m-README.html
+  See the included MovieLens terms. No dataset or conditional demo scores
+  are included in this package. The app is a loopback-only research demo.
+  Keep existing data and poster credits. Do not put the raw data, generated
+  tables, profiles or secrets in a public repository.

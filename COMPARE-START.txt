@@ -1,0 +1,50 @@
+CINEVERSE | Compare two lists locally
+=====================================
+Use your existing Studio project with ratings.py, ranker_v1.npz, local
+ratings and gallery data. This is an optional launcher, not a full project.
+No new notebooks, training, API keys or raw ratings download required.
+
+1. Stop the running development server with Ctrl+C.
+2. Extract the contents of this ZIP to C:\Projects\CINEVERSE so that
+   compare.py is next to ratings.py. Merge the app folders, do not replace
+   the entire app folder. If you previously created files with these exact
+   names, back them up first.
+3. In the VS Code PowerShell terminal:
+   Set-Location C:\Projects\CINEVERSE
+   .\.venv\Scripts\python.exe .\compare.py --check
+   If the check passes, run:
+   .\.venv\Scripts\python.exe .\compare.py
+   Open http://127.0.0.1:5000 and press Ctrl+F5. Keep the same browser and
+   address as before to use your guest choices. Use --port 5001 if needed.
+   This local launcher uses Flask, NumPy, SciPy and scikit-learn from the
+   working project environment. It is not a production deployment command.
+
+Trying it
+---------
+Like War (2019), Dhoom (2004) and Don (2006) in an isolated guest profile
+(e.g. a private window), then choose For you. Don't clear your main profile.
+First inspect the original top 10. Select More like these BEFORE choosing
+a genre. Compare the first five: which would you actually want to watch?
+Next set Focus on to Action. Open Details to inspect Why this pick?
+Switch back to your original top 10 to compare. Neither switching modes
+nor picking a genre edits the likes. Like/Seen buttons still change them.
+
+What it does
+------------
+The original list comes from your installed ranker. The comparison searches
+supported films using genre overlap and TF-IDF plot words from local
+overviews, with a small bonus for films in the original top ten. It can
+surface films outside those ten. Missing plots limit the content signal.
+Focus constrains only the comparison and can give fewer than ten matches.
+It does not filter by language, country or cast. Shared terms and genres
+describe the content comparison, not why ALS learned a factor. MovieLens
+stars are historical averages, not personal scores. No new user data is
+required and the index is built in memory on startup.
+
+--check compares the original endpoint with the baseline, tests exclusions,
+repeatability, input validation and focus, and prints three example profiles.
+Genre counts test a constraint, not whether the new list is better. The
+Notebook 11 results do not measure this variant or single-like onboarding.
+No scores, trained weights or user databases are shipped with this add-on.
+
+To return: stop with Ctrl+C and start .\.venv\Scripts\python.exe .\ratings.py

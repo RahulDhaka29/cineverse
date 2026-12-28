@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Cineverse · Discover</title>
+<link rel="stylesheet" href="/static/gallery/style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="/" class="brand"><i></i>CINEVERSE</a>
+<nav><button id="home">Discover</button><button id="personal">For you</button><button id="library">My films <span id="count"></span></button></nav>
+<form id="search"><input type="search" id="q" placeholder="Search films" aria-label="Search films by title or year" maxlength="150" autocomplete="off"><button aria-label="Search">⌕</button></form>
+</div></header>
+<main class="wrap">
+<section id="hero" aria-label="Featured films" hidden>
+<div class="intro">
+<b>IN THE SPOTLIGHT</b>
+<div id="story" aria-live="polite" aria-atomic="true"><h1 id="headline"></h1><div id="facts"></div><p id="summary"></p></div>
+<div class="buttons"><button class="accent" id="info">Film details</button><button id="like"></button><button id="seen"></button></div>
+</div>
+<div class="steps"><button id="prev" aria-label="Previous featured film">‹</button><span id="slide"></span><button id="next" aria-label="Next featured film">›</button></div>
+</section>
+<div id="notice" role="status"></div>
+<section><div class="row"><h2 id="heading">Pick your favourites</h2><button id="action" class="accent">Get my top 10 →</button></div>
+<p id="sub"></p><div id="grid"></div></section>
+<footer>
+<p>Movie data from <a href="https://grouplens.org/datasets/movielens/32m/">MovieLens / GroupLens</a> and
+<a href="{{ data_page }}">Asaniczka’s TMDB dataset</a>. Pokémon Origins artwork via <a href="https://www.tvmaze.com/shows/5728/pokemon-origins">TVmaze</a>.</p>
+<p><a href="https://www.themoviedb.org/"><img src="/static/gallery/tmdb.svg" width="98" alt="TMDB"></a> &nbsp; This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+<p>Choices stay in this browser. {% if not plots_ready %}Only featured plot summaries are installed. Run gallery.py --plots for more.{% endif %}</p>
+</footer>
+</main>
+<dialog id="detail" aria-labelledby="filmTitle"><button id="close" aria-label="Close film details">×</button><div id="body"></div></dialog>
+<script>const starters={{ starters|tojson }};</script>
+<script src="/static/gallery/ui.js"></script>
+</body></html>
